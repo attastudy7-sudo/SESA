@@ -1,0 +1,592 @@
+{% extends 'base.html' %}
+
+{% block title %} SESA Home {% endblock %}
+
+{% block body %}
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <img src="{{url_for('static', filename='Pofa.jpg')}}" alt="FOPA DILLIGENT CONSULT Logo" class="logo">
+                <div class="logo-text">
+                    <h1>FOPA DILLIGENT CONSULT</h1>
+                    <p class="organization-tagline">Training Teachers | Emotional Therapy for Students </p>
+                </div>  
+            </div>  
+            <h1>Social Emotional Students' Audit</h1>
+            <p class="tagline">Select a specific assessment to evaluate your mental well-being</p>
+        </header>
+        
+        <div class="content3">
+            <div id="test-selection-section">
+                <div class="section">
+                    <div id="d"><h2>Welcome! {{ fname }} {{ lname }}</h1>
+                    <div id="btn" style="width: fit-content; text-align: center"><a style="padding:5px 50px 5px 50px; text-decoration: none; color: white;" href="{{ url_for('logout') }}">Logout</a></div>
+                    </div>
+                        <div style="margin-bottom: 20px;">
+                            <strong><h3>Your Statistics:</h3></strong>
+                            {% if g.user and g.user.id == 1 %}
+                            <h4><ul>
+                             <li>Account Created: {{ created_at }}</li>
+                                <li>Last Login: {{ last_login }}</li>
+                                <li>Total Users: {{ total_users }}</li>
+                                <li>Total Tests Taken: {{ total_tests }}</li>
+                                <li>Average Score: {{ avg_score }}</li>
+                                <li>Most Recent Test: {{ most_recent.test_type if most_recent else 'N/A' }}</li>
+                            </h4>
+                            {% else %}
+                            <h4><ul>
+                                <!-- <li>Last Login: {{ last_login }}</li> -->
+                                <li>Total Tests Taken: {{ total_tests }}</li>
+                                <li>Most Recent Test: {{ most_recent.test_type if most_recent else 'N/A' }}</li>
+                            </h4>
+                            {% endif %}
+                            {% if g.user and g.user.id == 1 %}
+                            <a href="{{ url_for('admin_dashboard') }}" style="margin-left:20px;">Admin Dashboard</a>
+                            {% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js">
+// Pass user test history to JS for chart rendering
+// Render user test history chart if data is available
+document.addEventListener('DOMContentLoaded', function() {
+    if (window.userTestHistory && window.userTestHistory.length > 0) {
+        var ctx = document.getElementById('user-history-chart').getContext('2d');
+        var chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: window.userTestHistory.map(r => r.date),
+                datasets: [{
+                    label: 'Score',
+                    data: window.userTestHistory.map(r => r.score),
+                    borderColor: 'rgba(46,139,87,1)',
+                    backgroundColor: 'rgba(46,139,87,0.1)',
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: true } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    }
+});
+</script>
+                        </div>
+                    <h2>Choose an Assessment</h2>
+                    <div class="instructions">
+                        <p>Please select one of the following assessments. Each focuses on different aspects of mental health. There are no right or wrong answers.</p>
+                    </div>
+                    
+                    <div class="test-grid">
+                        <div class="test-card" onclick="selectTest('separation')">
+                            <h3>Separation Anxiety Disorder</h3>
+                            <p>Measures anxiety related to separation or fear of being left alone</p>
+                            <div class="questions-count">7 questions</div>
+                        </div>
+                        
+                        <div class="test-card" onclick="selectTest('social')">
+                            <h3>School Phobia</h3>
+                            <p>Assesses fear of being judged or embarrased in public</p>
+                            <div class="questions-count">9 questions</div>
+                        </div>
+                        
+                        <div class="test-card" onclick="selectTest('generalized')">
+                            <h3>Generalized Anxiety Disorder</h3>
+                            <p>Evaluates constant worry about manu things and various aspects of life</p>
+                            <div class="questions-count">6 questions</div>
+                        </div>
+                        
+                        <div class="test-card" onclick="selectTest('panic')">
+                            <h3>Panic Disorder</h3>
+                            <p>Measures experiences of sudden fear or heart racing moments</p>
+                            <div class="questions-count">9 questions</div>
+                        </div>
+                        
+                        <div class="test-card" onclick="selectTest('ocd')">
+                            <h3>Obsessive Compulsive Disorder</h3>
+                            <p>Assesses uncontrollable thoughts and repeating actions</p>
+                            <div class="questions-count">6 questions</div>
+                        </div>
+                        
+                        <div class="test-card" onclick="selectTest('depression')">
+                            <h3>Major Depressive Disorder</h3>
+                            <p>Evaluates symptoms of deep sadness or loss of interest in life</p>
+                            <div class="questions-count">10 questions</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="survey-section" class="hidden">
+                <div class="section">
+                    <h2 id="current-test-title">Test Title</h2>
+                    
+                    <div class="progress-container">
+                        <div class="progress-text">Progress: <span id="progress-text">0%</span></div>
+                        <div class="progress-bar">
+                            <div class="progress" id="progress"></div>
+                        </div>
+                    </div>
+                    
+                    <div id="questions-container">
+                    </div>
+                    
+                    <div class="nav-buttons">
+                        <button id="prev-btn" class="secondary-btn" disabled>Previous</button>
+                        <button id="next-btn">Next Question</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="completion-section" class="hidden">
+                <div class="section">
+                    <h2>Assessment Complete</h2>
+                    <p>Thank you for completing the assessment. Your responses have been recorded.</p>
+                    
+                    <div class="results">
+                        <h3>Your Results</h3>
+                        <p id="results-content">Based on your responses, you may be experiencing some symptoms. It's important to consult with a mental health professional for a complete evaluation.</p>
+                    </div>
+                    
+                    <div class="nav-buttons">
+                        <button id="new-test-btn" class="secondary-btn">Take Another Test</button>
+                        <button id="finish-btn">Finish</button>
+                        <form id="submit-test-form" method="POST" action="/submit_test" style="display:none;">
+                            <input type="hidden" name="test_type" id="submit-test-type">
+                            <input type="hidden" name="score" id="submit-test-score">
+                            <input type="hidden" name="max_score" id="submit-test-max-score">
+                            <input type="hidden" name="details" id="submit-test-details">
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div style="margin-top:30px;">
+        <h3>Your Test History</h3>
+        <!-- <canvas id="user-history-chart" width="400" height="150"></canvas> -->
+        <table style="margin-top:20px;width:100%;">
+            <tr><th>Date</th><th>Test</th><th>Score</th><th>Max Score</th><th>Details</th></tr>
+            {% for tr in g.user.test_results|sort(attribute='taken_at', reverse=True) %}
+            <tr>
+                <td>{{ tr.taken_at }}</td>
+                <td>{{ tr.test_type }}</td>
+                <td>{{ tr.score }}</td>
+                <td>{{ tr.max_score }}</td>
+                <td>{{ tr.details }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% if test_type_avgs %}
+        <h3 style="margin-top:30px;">Average Scores by Test Type</h3>
+        <canvas id="test-type-avg-chart" width="400" height="150"></canvas>
+        {% endif %}
+        </div>
+        
+        <footer>
+            <p>This assessment is for informational purposes only and is not a diagnostic tool.</p>
+            <p>Please consult a healthcare professional for a complete evaluation.</p>
+        </footer>
+    </div>
+<script>
+// Call this function when the test is completed
+function submitTestResult(testType, score, maxScore, detailsObj) {
+    document.getElementById('submit-test-type').value = testType;
+    document.getElementById('submit-test-score').value = score;
+    document.getElementById('submit-test-max-score').value = maxScore;
+    document.getElementById('submit-test-details').value = JSON.stringify(detailsObj || {});
+    document.getElementById('submit-test-form').submit();
+}
+
+// Example: Hook up to your finish button (replace with your actual logic)
+document.addEventListener('DOMContentLoaded', function() {
+    var finishBtn = document.getElementById('finish-btn');
+    if (finishBtn) {
+        finishBtn.addEventListener('click', function() {
+            // Try to auto-detect test type, score, max score, and answers from the page context
+            var testType = window.currentTestType || document.getElementById('current-test-title')?.textContent?.replace(/ /g, ' ') || 'unknown';
+            var score = typeof window.currentTestScore !== 'undefined' ? window.currentTestScore : (window.userScore || 0);
+            var maxScore = typeof window.currentTestMaxScore !== 'undefined' ? window.currentTestMaxScore : (window.maxScore || 0);
+            var details = window.currentTestDetails || { answers: window.userAnswers || [] };
+            // Set the variables for backend submission
+            window.currentTestType = testType;
+            window.currentTestScore = score;
+            window.currentTestMaxScore = maxScore;
+            window.currentTestDetails = details;
+            submitTestResult(testType, score, maxScore, details);
+        });
+    }
+});
+        // Scoring interpretation data
+        const scoringRanges = {
+            separation: {
+                ranges: [
+                    { min: 0, max: 5, stage: "Normal Stage", message: "Your results show that you feel okay most days. You are managing separation anxiety (fear of being left alone) very well, and can cope with school and social life." },
+                    { min: 6, max: 10, stage: "Mild Stage", message: "Your results show that you're struggling a bit more than usual. Some signs of separation anxiety (fear of being left alone) are beginning to show (manifest) but they are still manageable." },
+                    { min: 11, max: 16, stage: "Elevated Stage", message: "Your results show that separation anxiety (fear of being left alone) is becoming more serious and it's affecting your school life (i.e., academics, behaviour, relational adjustments)." },
+                    { min: 17, max: 21, stage: "Clinical/Counselling Stage", message: "Your results show that your separation anxiety (fear of being left alone) has become severe or extreme making school life very difficult. You may require a professional help including counselling and medical intervention." },
+
+                ],
+                maxScore: 21 // 7 questions, max score 3 each
+            },
+            social: {
+                ranges: [
+                    { min: 0, max: 6, stage: "Normal Stage", message: "Your results show that you feel okay most days. You are managing your fear of being judged or embarrassed in public very well, and can cope with school and social life." },
+                    { min: 7, max: 13, stage: "Mild Stage", message: "Your results show that you're struggling a bit more than usual. Some signs of social phobia (fear of being judged or embarrassed in public) are beginning to show (manifest) but they are still manageable." },
+                    { min: 14, max: 20, stage: "Elevated Stage", message: "Your results show that social phobia (fear of being judged or embarrassed in public) is becoming more serious and it's affecting your school life (i.e., academics, behaviour, relational adjustments)." },
+                    { min: 21, max: 27, stage: "Clinical/Counselling Stage", message: "Your results show that your social phobia (fear of being judged or embarrassed in public) has become severe or extreme making school life very difficult. You may require a professional help including counselling and medical intervention." },
+                ],
+                maxScore: 27 // 9 questions, max score 3 each
+            },
+            generalized: {
+                ranges: [
+            { min: 0, max: 4, stage: "Normal Stage", message: "Your results show that you feel okay most days. You are managing your possible worry about many things that may happen particularly in school." },
+            { min: 5, max: 9, stage: "Mild Stage", message: "Your results show that you're struggling a bit more than usual. Some signs of constant worrying are beginning to show but they are still manageable with the right help." },
+            { min: 10, max: 13, stage: "Elevated Stage", message: "Your results show that your constant worry about many things is becoming more serious and may be affecting your school life and relationships (academics, behaviour, relational adjustments)." },
+            { min: 14, max: 18, stage: "Clinical/Counselling Stage", message: "Your results show that your constant worrying about many things has become severe and profound making school life very difficult. You may require a professional help including counselling and medical intervention." }
+                ],
+                maxScore: 18 // 6 questions, max score 3 each
+            },
+            panic: {
+                ranges: [
+            { min: 0, max: 6, stage: "Normal Stage", message: "Your results show that you feel okay most days. You are managing your sudden fear attacks, and you are able to cope with school and social life." },
+            { min: 7, max: 13, stage: "Mild Stage", message: "Your results show that you're struggling a bit more than usual. Some signs of sudden fear attacks or panic disorder are beginning to manifest but they are still manageable." },
+            { min: 14, max: 20, stage: "Elevated Stage", message: "Your results show that sudden fear attacks or heart racing moments are becoming more serious and may be affecting your school life and social interaction (i.e., academics, behaviour, relational adjustments)." },
+            { min: 21, max: 27, stage: "Clinical/Counselling Stage", message: "Your results show that your sudden fear attacks or heart racing moments has become severe or extreme making school life very difficult. You may require a professional help including counselling and medical intervention." }
+                ],
+                maxScore: 27 // 9 questions, max score 3 each
+            },
+            ocd: {
+                ranges: [
+            { min: 0, max: 4, stage: "Normal Stage", message: "Your results indicate that you feel okay most days. You have little to no symptoms of uncontrollable thoughts and you are coping very well with school life." },
+            { min: 5, max: 9, stage: "Mild Stage", message: "Your results show that you may be struggling with repetitive thoughts. Some signs of obsessive-compulsive disorder may be manifesting but they are still manageable." },
+            { min: 10, max: 13, stage: "Elevated Stage", message: "Your results show that uncontrollable thoughts and ideation are becoming more serious and may be affecting your school life and social interaction (i.e., academics, behaviour, relational adjustments)." },
+            { min: 14, max: 18, stage: "Clinical/Counselling Stage", message: "Your results show that uncontrollable thoughts have become severe or extreme making school life very difficult. You may require a professional help including counselling and medical intervention." }
+                ],
+                maxScore: 18 // 6 questions, max score 3 each
+            },
+            depression: {
+                ranges: [
+            { min: 0, max: 7, stage: "Normal Stage", message: "Your results indicate that you feel most days. You have little to no symptoms of deep sadness or loss of interest in life generally." },
+            { min: 8, max: 15, stage: "Mild Stage", message: "Your results show that you may be struggling with major depressive disorder. Some symptoms of deep sadness or loss of interest in life may be showing but they are still manageable." },
+            { min: 16, max: 22, stage: "Elevated Stage", message: "Your results show that your loss of interest in life or deep sadness is becoming more serious and may be affecting your school life and social interaction (i.e., academics, behaviour, relational adjustments)." },
+            { min: 23, max: 30, stage: "Counselling/Clinical Stage", message: "Your results show that your loss of interest in life has become severe or extreme making school and social life very difficult. You may require a professional help including counselling and medical intervention." }
+                ],
+                maxScore: 30 // 10 questions, max score 3 each
+            }
+
+        };
+
+        // Test data
+        const tests = {
+            separation: {
+                title: "Separation Anxiety Disorder",
+                questions: [
+                    "I would feel afraid of being on my own at home",
+                    "I worry about being away from my parents",
+                    "I feel scared if I have to sleep on my own",
+                    "I have trouble going to school in the mornings because i feel nervous or afraid",
+                    "I am afraid of being in a crowded place(like morning assembly, dining hall, house meetings, church service, entertainment)",
+                    "I worry when I go to bed at night",
+                    "I will often be scared if I had to stay away from home overnight"
+                ]
+            },
+            social: {
+                title: "School Phobia",
+                questions: [
+                    "I worry when I think I have done poorly at something such as class test and examination",
+                    "I feel worried when I have to take a class test",
+                    "I feel worried when i think someone is angry with me",
+                    "I worry that I will do badly at my school work",
+                    "I worry I might look foolish in the eyes of others",
+                    "I worry about making mistakes and being mocked",
+                    "I worry what other people think of me",
+                    "I feel afraid if I have to talk in front of my class",
+                    "I feel afraid that I will make mistakes in front of people"
+                ]
+            },
+            generalized: {
+                title: "Generalized Anxiety Disorder",
+                questions: [
+                    "I worry about things",
+                    "I worry that something awful will happen to someone in my family",
+                    "I worry that bad things will happen to me",
+                    "I worry that something bad will happen",
+                    "I worry about what is going to happen",
+                    "I think about death"
+                ]
+            },
+            panic: {
+                title: "Panic Disorder",
+                questions: [
+                    "When I have a problem, I get a funny feeling in my stomach",
+                    "I suddenly have difficulty breathing for no reason",
+                    "When I have a problem, my heart beats really fast",
+                    "I suddenly start to tremble or shake when there is no reason for this",
+                    "After I have a problem, I feel shaky",
+                    "I get really scared for no reason at all",
+                    "I get dizzy or faint when there is no reason for this",
+                    "My heart suddenly starts to beat too quickly for no reason",
+                    "I get a scared feeling when there is no reason for that"
+                ]
+            },
+            ocd: {
+                title: "Obsessive-Compulsive Disorder",
+                questions: [
+                    "I get bothered by bad or silly thoughts or pictures in my mind",
+                    "I have to check that I have done things right (like the switch is off, or the door is locked)",
+                    "I can't seem to get bad or silly thoughts out of my head",
+                    "I have to think of special thoughts (like numbers or words) to stop bad things from happening",
+                    "I have to do some things over and over again (like washing my hands, cleaning or putting things in a certain order)",
+                    "I have to do some things in just the right way to stop bad things from happening"
+                ]
+            },
+            depression: {
+                title: "Major Depressive Disorder",
+                questions: [
+                    "I feel sad or empty",
+                    "Nothing is much fun anymore",
+                    "I have trouble sleeping",
+                    "I have problems with my appetite",
+                    "I have no energy for things",
+                    "I feel guilty",
+                    "I cannot think clearly",
+                    "I feel worthless",
+                    "I feel like I do not want to move",
+                    "I feel restless"
+                ]
+            }
+        };
+
+        const options = ["Never", "Sometimes", "Often", "Always"];
+        let currentTest = null;
+        let currentQuestion = 0;
+        let responses = {};
+        
+        // Select a test to take
+        function selectTest(testId) {
+            currentTest = testId;
+            currentQuestion = 0;
+            responses = {};
+            
+            // Update UI
+            document.getElementById('test-selection-section').classList.add('hidden');
+            document.getElementById('survey-section').classList.remove('hidden');
+            document.getElementById('current-test-title').textContent = tests[testId].title;
+            
+            // Display first question
+            displayQuestion();
+        }
+        
+        // Display current question
+        function displayQuestion() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+            
+            // Add question
+            const questionElem = document.createElement('div');
+            questionElem.className = 'question';
+            
+            const questionNumber = document.createElement('div');
+            questionNumber.className = 'question-number';
+            questionNumber.textContent = `Question ${currentQuestion + 1} of ${tests[currentTest].questions.length}`;
+            questionElem.appendChild(questionNumber);
+            
+            const questionText = document.createElement('div');
+            questionText.className = 'question-text';
+            questionText.textContent = tests[currentTest].questions[currentQuestion];
+            questionElem.appendChild(questionText);
+            
+            container.appendChild(questionElem);
+            
+            // Add options
+            const optionsContainer = document.createElement('div');
+            optionsContainer.className = 'options';
+            
+            options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                
+                const input = document.createElement('input');
+                input.type = 'radio';
+                input.name = 'response';
+                input.value = index;
+                input.id = `option-${index}`;
+                
+                if (responses[currentQuestion] === index) {
+                    input.checked = true;
+                }
+                
+                input.addEventListener('change', () => {
+                    responses[currentQuestion] = index;
+                    updateNavigation();
+                });
+                
+                const label = document.createElement('label');
+                label.htmlFor = `option-${index}`;
+                label.textContent = option;
+                
+                optionDiv.appendChild(input);
+                optionDiv.appendChild(label);
+                optionsContainer.appendChild(optionDiv);
+            });
+            
+            container.appendChild(optionsContainer);
+            
+            // Update progress
+            updateProgress();
+            
+            // Update navigation buttons
+            updateNavigation();
+        }
+        
+        // Update progress bar
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / tests[currentTest].questions.length) * 100;
+            document.getElementById('progress').style.width = `${progress}%`;
+            document.getElementById('progress-text').textContent = `${Math.round(progress)}%`;
+        }
+        
+        // Update navigation buttons
+        function updateNavigation() {
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            
+            // Enable/disable previous button
+            prevBtn.disabled = currentQuestion === 0;
+
+            // Enable/disable next button based on whether current question is answered
+            const isAnswered = responses[currentQuestion] !== undefined && responses[currentQuestion] !== null;
+            nextBtn.disabled = !isAnswered;
+            
+            // Update next button text if at the last question
+            if (currentQuestion === tests[currentTest].questions.length - 1) {
+                nextBtn.textContent = 'Finish Test';
+            } else {
+                nextBtn.textContent = 'Next Question';
+            }
+        }
+        
+        // Navigate to next question
+        function nextQuestion() {
+            // Check if current question has been answered
+            if (responses[currentQuestion] === undefined || responses[currentQuestion] === null) {
+                alert('Please select an answer before proceeeding.');
+                return
+            }
+
+            if (currentQuestion === tests[currentTest].questions.length - 1) {
+                // Finished the test
+                completeTest();
+                return;
+            }
+            
+            currentQuestion++;
+            displayQuestion();
+        }
+        
+        // Navigate to previous question
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                displayQuestion();
+            }
+        }
+        
+        // Complete the test
+        function completeTest() {
+            document.getElementById('survey-section').classList.add('hidden');
+            document.getElementById('completion-section').classList.remove('hidden');
+            
+            // Calculate score based on your point system (Never=0, Sometimes=1, Often=2, Always=3)
+            const score = Object.values(responses).reduce((sum, response) => sum + (response || 0), 0);
+            const maxScore = scoringRanges[currentTest].maxScore;
+
+            // Find the appropriate stage based on score
+            const stageInfo = scoringRanges[currentTest].ranges.find(range => 
+                score >= range.min && score <= range.max
+            ) || scoringRanges[currentTest].ranges[scoringRanges[currentTest].ranges.length - 1];
+
+            // Display results
+            const resultsContent = document.getElementById('results-content');
+            resultsContent.innerHTML = `
+                <div class="score-display">
+                    <h4>Your Score: ${score} out of ${maxScore}</h4>
+                    <div class="stage-indicator ${stageInfo.stage.toLowerCase().replace('/', '-').replace(' ', '-')}">
+                        <strong>${stageInfo.stage}</strong>
+                    </div>
+                </div>
+                <div class="interpretation">
+                    <p>${stageInfo.message}</p>
+                </div>
+                <div class="score-breakdown">
+                    <p><strong>Score Interpretation:</strong></p>
+                    <p>${score} points: ${getScoreDescription(score, currentTest)}</p>
+                </div>
+            `;
+            
+            // Send data to backend
+            sendResultsToBackend(score, stageInfo.stage);
+        }
+
+        // Helper function to get score description
+        function getScoreDescription(score, testType) {
+             const ranges = scoringRanges[testType].ranges;
+            for (let range of ranges) {
+                if (score >= range.min && score <= range.max) {
+                    return `This falls within the ${range.stage} range (${range.min}-${range.max} points)`;
+                }
+            }
+            return "Score interpretation not available";
+        }
+        
+        // Send results to backend
+        function sendResultsToBackend(score, stage) {
+            const data = {
+                testType: currentTest,
+                testTitle: tests[currentTest].title,
+                responses: responses,
+                score: score,
+                stage: stage,
+                maxScore: scoringRanges[currentTest].maxScore,
+                timestamp: new Date().toISOString()
+            };
+            
+            fetch('http://localhost:5000/save-results', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data),
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('Results saved successfully:', data);
+            })
+            .catch((error) => {
+                console.error('Error saving results:', error);
+            });
+        }
+        
+        // Start a new test
+        function newTest() {
+            document.getElementById('completion-section').classList.add('hidden');
+            document.getElementById('test-selection-section').classList.remove('hidden');
+        }
+        
+        // Finish and go back to selection
+        function finishTest() {
+            document.getElementById('completion-section').classList.add('hidden');
+            document.getElementById('test-selection-section').classList.remove('hidden');
+        }
+        
+        // Set up event listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('next-btn').addEventListener('click', nextQuestion);
+            document.getElementById('prev-btn').addEventListener('click', prevQuestion);
+            document.getElementById('new-test-btn').addEventListener('click', newTest);
+            document.getElementById('finish-btn').addEventListener('click', finishTest);
+        });
+    </script>
+
+
+{% endblock %}

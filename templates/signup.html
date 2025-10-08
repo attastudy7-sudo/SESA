@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %} SESA Signup {% endblock %}
+
+{% block body %}
+<form action="/signup" method="POST">
+    <div class="content">
+        <div class="title">
+        <h1>SESA</h1>
+        <h2>Signup</h2>
+        </div>
+
+        <table>
+            <tr>
+            <th></th>
+            <th></th>
+            </tr>
+                <td><label for="">First Name: </label></td>
+                <td><input id ="box" type="text" name="fname", placeholder="Enter Your First Name" required></td>
+            <tr>
+                <td><label for="">Last Name: </label></td>
+                <td><input id="box" type="text" name="lname" placeholder="Enter Your Last Name" required></td>          
+            </tr>
+            <tr>    
+            <td><label for="">Email: </label></td>
+            <td><input id="box" type="text" name="email" placeholder="Example: john112@gmail.com" required></td>
+            </tr>
+            <tr>
+                <td><label for="">Username:</label></td>
+                <td><input id="box" type="text" name="username" required placeholder="Enter your preferred username"></td>
+            </tr>
+            <tr>
+                <td><label>Password: </label></td>
+                <td><input id="box" type="password" name="password" placeholder="Must be at least 8-characters long" required></td>
+            </tr>
+            <tr>
+                <td><label for="box">Birth Date: </label></td>
+                <td><input id="box" type="date" name="birthdate" placeholder="Date of birth" required></td>
+            </tr>
+            <tr>
+                <td><label for="list">Gender: </label></td>
+                <td><div class="box">
+                    <select name="gender" id="list">
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                    </select>                
+                </div></td>
+        </table>
+        <input id="btn" type="submit" name="btn_confirm" value="Confirm">
+        <p>Already have an account?<a style="text-decoration: none;", href="/login"> Login</a></p>              
+
+    </div>
+        </form>
+{% endblock %}

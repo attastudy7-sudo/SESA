@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %} Edit Account {% endblock %}
+
+{% block body %}
+<h1>Edit Account</h1>
+<form method="POST">
+    <label>First Name:</label>
+    <input id="box" type="text" name="fname" value="{{ account.fname }}" required><br>
+    <label>Last Name:</label>
+    <input id="box" type="text" name="lname" value="{{ account.lname }}" required><br>
+    <label>Email:</label>
+    <input id="box" type="email" name="email" value="{{ account.email }}" required><br>
+    <label>Username:</label>
+    <input id="box" type="text" name="username" value="{{ account.username }}" required><br>
+    <label>Birthdate:</label>
+    <input id="box" type="date" name="birthdate" value="{{ account.birthdate }}" required><br>
+    <label>Gender:</label>
+    <select id="box" name="gender" required>
+        <option value="male" {% if account.gender == 'male' %}selected{% endif %}>Male</option>
+        <option value="female" {% if account.gender == 'female' %}selected{% endif %}>Female</option>
+    </select><br>
+    <label>Password:</label>
+        <input id="box" type="password" name="password" placeholder="Enter new password if changing" required><br>
+    <input id="btn" type="submit" value="Update">
+    <a href="{{ url_for('accounts') }}">Cancel</a>
+</form>
+{% endblock %}

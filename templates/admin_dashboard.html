@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %} Admin Dashboard {% endblock %}
+
+{% block body %}
+<h1>Admin Dashboard</h1>
+<p>All Users and Test Results</p>
+<table border="1">
+    <tr>
+        <th>User</th>
+        <th>Email</th>
+        <th>Test Type</th>
+        <th>Score</th>
+        <th>Max Score</th>
+        <th>Date</th>
+        <th>Details</th>
+    </tr>
+    {% for result in results %}
+    <tr>
+        <td>{{ result.user.fname }} {{ result.user.lname }}</td>
+        <td>{{ result.user.email }}</td>
+        <td>{{ result.test_type }}</td>
+        <td>{{ result.score }}</td>
+        <td>{{ result.max_score }}</td>
+        <td>{{ result.taken_at }}</td>
+        <!-- <td>{{ result.details }}</td> -->
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}
